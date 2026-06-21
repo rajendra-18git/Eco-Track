@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:5000';
+const API_BASE_URL = 'https://eco-track-89939430902.us-central1.run.app';
 
 /**
  * Helper to build authorization headers with ID token.
