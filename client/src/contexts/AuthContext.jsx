@@ -8,9 +8,10 @@ import {
   signInWithPopup, 
   sendPasswordResetEmail,
   sendEmailVerification,
-  onAuthStateChanged
+  onAuthStateChanged,
+  updateProfile
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
 const AuthContext = createContext();
 
@@ -290,6 +291,33 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const updateProfileName = async (newDisplayName) => {
+    if (fbConfig?.isMock) {
+      const updatedUser = { ...user, displayName: newDisplayName };
+      setUser(updatedUser);
+      localStorage.setItem('ecotrack_session', JSON.stringify(updatedUser));
+      
+      const users = JSON.parse(localStorage.getItem('ecotrack_registered_users') || '[]');
+      const index = users.findIndex(u => u.uid === user.uid);
+      if (index !== -1) {
+        users[index].displayName = newDisplayName;
+        localStorage.setItem('ecotrack_registered_users', JSON.stringify(users));
+      }
+      return;
+    }
+
+    try {
+      if (fbConfig.auth.currentUser) {
+        await updateProfile(fbConfig.auth.currentUser, { displayName: newDisplayName });
+        await updateDoc(doc(fbConfig.db, 'users', user.uid), { displayName: newDisplayName });
+      }
+      setUser(prev => ({ ...prev, displayName: newDisplayName }));
+    } catch (e) {
+      console.error("Error updating profile displayName in db:", e);
+      throw e;
+    }
+  };
+
   const value = {
     user,
     loading,
@@ -301,7 +329,8 @@ export function AuthProvider({ children }) {
     logout,
     resetPassword,
     verifyEmail,
-    updateProfileScoreAndStreak
+    updateProfileScoreAndStreak,
+    updateProfileName
   };
 
   return (

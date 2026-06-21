@@ -1,8 +1,5 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { updateProfile } from 'firebase/auth';
-import { doc, updateDoc } from 'firebase/firestore';
-import { initializeFirebaseClient } from '../services/firebase.js';
 import { 
   User, 
   Mail, 
@@ -14,7 +11,7 @@ import {
 } from 'lucide-react';
 
 export default function Settings() {
-  const { user, isMock, db, resetPassword } = useAuth();
+  const { user, resetPassword, updateProfileName } = useAuth();
 
   const [displayName, setDisplayName] = useState(user?.displayName || '');
   const [success, setSuccess] = useState(false);
@@ -31,30 +28,8 @@ export default function Settings() {
       setSuccess(false);
       setLoading(true);
 
-      if (isMock) {
-        // Update mock session in localStorage
-        const session = JSON.parse(localStorage.getItem('ecotrack_session'));
-        const updated = { ...session, displayName };
-        localStorage.setItem('ecotrack_session', JSON.stringify(updated));
-        
-        // Update registered list
-        const users = JSON.parse(localStorage.getItem('ecotrack_registered_users') || '[]');
-        const index = users.findIndex(u => u.uid === user.uid);
-        if (index !== -1) {
-          users[index].displayName = displayName;
-          localStorage.setItem('ecotrack_registered_users', JSON.stringify(users));
-        }
-
-        // Force reload page to reload context user state or let it sync
-        window.location.reload();
-      } else {
-        const client = await initializeFirebaseClient();
-        if (client.auth.currentUser) {
-          await updateProfile(client.auth.currentUser, { displayName });
-          await updateDoc(doc(db, 'users', user.uid), { displayName });
-        }
-        setSuccess(true);
-      }
+      await updateProfileName(displayName);
+      setSuccess(true);
     } catch (err) {
       setError(err.message || 'Failed updating profile.');
     } finally {
