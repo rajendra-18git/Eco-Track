@@ -1,0 +1,15 @@
+{
+  "name": "ecotrack-root",
+  "version": "1.0.0",
+  "description": "EcoTrack Carbon Footprint Tracker platform",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix client && npm install --prefix server",
+    "server": "npm run start --prefix server",
+    "client": "npm run dev --prefix client",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "test": "npm run test --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
