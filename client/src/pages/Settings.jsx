@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { updateProfile } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -10,7 +10,6 @@ import {
   CheckCircle2, 
   AlertCircle,
   Flame,
-  Award,
   Shield
 } from 'lucide-react';
 

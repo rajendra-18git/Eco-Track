@@ -1,11 +1,9 @@
-import React from 'react';
 import { 
   BookOpen, 
   Leaf, 
   Zap, 
   Car, 
   Trash2, 
-  Droplet,
   Info,
   ExternalLink
 } from 'lucide-react';

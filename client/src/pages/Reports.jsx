@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { compileCarbonStats } from '../utils/calculations.js';
@@ -13,9 +13,7 @@ import {
   ChevronRight,
   ChevronLeft,
   Filter,
-  Sparkles,
-  Info,
-  Leaf
+  Info
 } from 'lucide-react';
 
 export default function Reports() {
@@ -32,9 +30,35 @@ export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState({ pdf: false, csv: false });
 
-  // Pagination for logs table
+    // Pagination for logs table
   const [currentPage, setCurrentPage] = useState(1);
   const logsPerPage = 10;
+
+  const applyFilter = (allActs, type, sDate, eDate) => {
+    let result = [...allActs];
+    const today = new Date();
+
+    if (type === 'week') {
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(today.getDate() - 7);
+      result = allActs.filter(a => new Date(a.date) >= sevenDaysAgo);
+    } else if (type === 'month') {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(today.getDate() - 30);
+      result = allActs.filter(a => new Date(a.date) >= thirtyDaysAgo);
+    } else if (type === 'custom') {
+      if (sDate) {
+        result = result.filter(a => new Date(a.date) >= new Date(sDate));
+      }
+      if (eDate) {
+        result = result.filter(a => new Date(a.date) <= new Date(eDate));
+      }
+    }
+
+    setFilteredActivities(result);
+    setStats(compileCarbonStats(result));
+    setCurrentPage(1); // reset pagination
+  };
 
   // Load activities
   useEffect(() => {
@@ -71,32 +95,6 @@ export default function Reports() {
     }
     loadActivities();
   }, [user.uid, isMock, db]);
-
-  const applyFilter = (allActs, type, sDate, eDate) => {
-    let result = [...allActs];
-    const today = new Date();
-
-    if (type === 'week') {
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(today.getDate() - 7);
-      result = allActs.filter(a => new Date(a.date) >= sevenDaysAgo);
-    } else if (type === 'month') {
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(today.getDate() - 30);
-      result = allActs.filter(a => new Date(a.date) >= thirtyDaysAgo);
-    } else if (type === 'custom') {
-      if (sDate) {
-        result = result.filter(a => new Date(a.date) >= new Date(sDate));
-      }
-      if (eDate) {
-        result = result.filter(a => new Date(a.date) <= new Date(eDate));
-      }
-    }
-
-    setFilteredActivities(result);
-    setStats(compileCarbonStats(result));
-    setCurrentPage(1); // reset pagination
-  };
 
   const handleFilterChange = (type) => {
     setFilterType(type);
@@ -172,30 +170,6 @@ export default function Reports() {
       data.push(["No Data", 0]);
     }
     return data;
-  };
-
-  const lineOptions = {
-    curveType: "function",
-    backgroundColor: "transparent",
-    colors: ["#10b981"],
-    legend: { position: "none" },
-    hAxis: { 
-      textStyle: { color: document.body.classList.contains('dark') ? '#a1a1aa' : '#4b5563' },
-      gridlines: { color: "transparent" }
-    },
-    vAxis: { 
-      gridlines: { color: document.body.classList.contains('dark') ? '#27272a' : '#f1f5f9' },
-      textStyle: { color: document.body.classList.contains('dark') ? '#a1a1aa' : '#4b5563' } 
-    },
-    chartArea: { width: "85%", height: "80%" }
-  };
-
-  const pieOptions = {
-    pieHole: 0.3,
-    backgroundColor: "transparent",
-    colors: ["#10b981", "#0ea5e9", "#f59e0b", "#3b82f6", "#8b5cf6"],
-    legend: { textStyle: { color: document.body.classList.contains('dark') ? '#a1a1aa' : '#4b5563' } },
-    chartArea: { width: "90%", height: "80%" }
   };
 
   if (loading) {

@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { compileCarbonStats } from '../utils/calculations.js';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { 
-  Sparkles, 
   Send, 
   Bot, 
   User, 
@@ -55,7 +54,7 @@ export default function AIAdvisor() {
       }
     }
     loadStats();
-  }, [user.uid]);
+  }, [user.uid, db, isMock]);
 
   // Scroll to bottom on new messages
   useEffect(() => {

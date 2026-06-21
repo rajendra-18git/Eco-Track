@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { EcoPieChart, EcoLineChart } from '../components/EcoCharts.jsx';
@@ -10,14 +10,11 @@ import {
   AlertCircle, 
   CheckCircle2, 
   ToggleLeft, 
-  ToggleRight,
-  TrendingUp,
-  Award,
-  Leaf
+  ToggleRight
 } from 'lucide-react';
 
 export default function Admin() {
-  const { user, isMock } = useAuth();
+  const { user } = useAuth();
 
   const [activeSubTab, setActiveSubTab] = useState('analytics'); // analytics, users, settings
   const [usersList, setUsersList] = useState([]);
@@ -61,7 +58,7 @@ export default function Admin() {
     }
 
     loadAdminData();
-  }, [user.uid]);
+  }, [user.uid, user.token]);
 
   const handleToggleIntegration = async (group, key) => {
     const updated = {

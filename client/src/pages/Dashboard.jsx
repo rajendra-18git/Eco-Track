@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { compileCarbonStats } from '../utils/calculations.js';
@@ -12,7 +12,6 @@ import {
 import { EcoPieChart, EcoBarChart } from '../components/EcoCharts.jsx';
 import { 
   TrendingDown, 
-  Award, 
   Zap, 
   Droplet, 
   Trash2, 
@@ -30,13 +29,11 @@ export default function Dashboard() {
   const { user, isMock, db, updateProfileScoreAndStreak } = useAuth();
   
   const [stats, setStats] = useState(null);
-  const [activities, setActivities] = useState([]);
   const [recentActivities, setRecentActivities] = useState([]);
   const [aiAdvice, setAiAdvice] = useState(null);
   const [loading, setLoading] = useState(true);
   const [aiLoading, setAiLoading] = useState(false);
   const [activeGoal, setActiveGoal] = useState(null);
-  const [badges, setBadges] = useState([]);
 
   // Fetch carbon records & compute statistics
   useEffect(() => {
@@ -55,13 +52,10 @@ export default function Dashboard() {
             localStorage.setItem(`ecotrack_activities_${user.uid}`, JSON.stringify(list));
           }
 
-          // Fetch Goals & Badges
+          // Fetch Goals
           const localGoals = JSON.parse(localStorage.getItem(`ecotrack_goals_${user.uid}`) || '[]');
           const active = localGoals.find(g => g.status === 'active') || null;
           setActiveGoal(active);
-
-          const localBadges = JSON.parse(localStorage.getItem(`ecotrack_badges_${user.uid}`) || '[]');
-          setBadges(localBadges.length > 0 ? localBadges : getMockBadges());
         } else {
           // Fetch from Firestore
           const actsRef = collection(db, 'activities');
@@ -89,18 +83,8 @@ export default function Dashboard() {
             setActiveGoal({ id: goalDoc.id, ...goalDoc.data() });
           }
 
-          // Fetch badges
-          const badgesRef = collection(db, 'achievements');
-          const qBadges = query(badgesRef, where('userId', '==', user.uid));
-          const badgeSnap = await getDocs(qBadges);
-          const badgeList = [];
-          badgeSnap.forEach(bdoc => {
-            badgeList.push(bdoc.data());
-          });
-          setBadges(badgeList);
         }
 
-        setActivities(list);
         setRecentActivities(list.slice(0, 5));
 
         // Compile metrics
@@ -120,7 +104,7 @@ export default function Dashboard() {
     }
 
     loadDashboardData();
-  }, [user.uid, isMock, db]);
+  }, [user.uid, isMock, db, updateProfileScoreAndStreak, user.streakCount, user.sustainabilityScore]);
 
   // Fetch AI Sustainability Advice on data change
   useEffect(() => {
@@ -150,7 +134,7 @@ export default function Dashboard() {
     }
 
     loadAIRecommendations();
-  }, [stats]);
+  }, [stats, activeGoal, user.token, user.uid]);
 
   if (loading) {
     return (
@@ -185,25 +169,7 @@ export default function Dashboard() {
     ["Waste", Math.max(0, stats?.breakdown?.waste || 0), "#8b5cf6"]
   ];
 
-  const pieOptions = {
-    pieHole: 0.4,
-    is3D: false,
-    backgroundColor: "transparent",
-    colors: ["#10b981", "#0ea5e9", "#f59e0b", "#3b82f6", "#8b5cf6"],
-    legend: { textStyle: { color: document.body.classList.contains('dark') ? '#a1a1aa' : '#4b5563' } },
-    chartArea: { width: "90%", height: "80%" }
-  };
 
-  const barOptions = {
-    backgroundColor: "transparent",
-    legend: { position: "none" },
-    hAxis: { textStyle: { color: document.body.classList.contains('dark') ? '#a1a1aa' : '#4b5563' } },
-    vAxis: { 
-      gridlines: { color: document.body.classList.contains('dark') ? '#27272a' : '#f1f5f9' },
-      textStyle: { color: document.body.classList.contains('dark') ? '#a1a1aa' : '#4b5563' } 
-    },
-    chartArea: { width: "80%", height: "80%" }
-  };
 
   const getCategoryIcon = (cat) => {
     switch (cat) {
@@ -507,8 +473,4 @@ function getMockActivities() {
   ];
 }
 
-function getMockBadges() {
-  return [
-    { badgeId: 'green_beginner', badgeName: 'Green Beginner', description: 'Logged first carbon footprint activity.', earnedAt: '2026-06-15T12:00:00Z' }
-  ];
-}
+

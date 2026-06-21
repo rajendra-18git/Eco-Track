@@ -22,7 +22,7 @@ async function handleResponse(response) {
     try {
       const data = await response.json();
       errMsg = data.error || errMsg;
-    } catch (e) {
+    } catch {
       // response might not be JSON
     }
     throw new Error(errMsg);

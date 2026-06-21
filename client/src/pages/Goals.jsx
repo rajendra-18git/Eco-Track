@@ -1,16 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { collection, query, where, getDocs, addDoc, doc, setDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, addDoc } from 'firebase/firestore';
 import { 
   Award, 
   Target, 
   Flame, 
   Plus, 
-  CheckCircle2, 
-  AlertCircle,
-  HelpCircle,
-  Trophy,
-  ShieldCheck,
+  Trophy, 
+  ShieldCheck, 
   Zap,
   TrendingDown
 } from 'lucide-react';
@@ -31,7 +28,6 @@ export default function Goals() {
 
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
 
   // List of standard eco-badges that can be earned
   const badgeReference = [
@@ -45,7 +41,6 @@ export default function Goals() {
   useEffect(() => {
     async function loadGoalsAndBadges() {
       try {
-        setLoading(true);
         let goalList = [];
         let badgeList = [];
 
@@ -91,13 +86,11 @@ export default function Goals() {
         setBadges(badgeList);
       } catch (err) {
         console.error("Failed loading goals list:", err);
-      } finally {
-        setLoading(false);
       }
     }
 
     loadGoalsAndBadges();
-  }, [user.uid]);
+  }, [user.uid, db, isMock]);
 
   const handleSetGoal = async (e) => {
     e.preventDefault();

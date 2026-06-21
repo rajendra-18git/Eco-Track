@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 /**
  * Pure SVG Donut/Pie Chart.
  * Eliminates external network dependencies, ensuring charts render offline.
  */
-export function EcoPieChart({ data = [], title = "" }) {
+export function EcoPieChart({ data = [] }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   // Extract slices (skip headers)
@@ -28,8 +28,6 @@ export function EcoPieChart({ data = [], title = "" }) {
   const r = 50;
   const circumference = 2 * Math.PI * r; // ~314.16
 
-  let accumulatedPercent = 0;
-
   return (
     <div className="flex flex-col sm:flex-row items-center justify-center gap-6 h-full w-full py-4">
       {/* SVG Donut */}
@@ -39,9 +37,11 @@ export function EcoPieChart({ data = [], title = "" }) {
           {slices.map((slice, idx) => {
             const pct = slice.value / total;
             const strokeLength = pct * circumference;
-            const strokeOffset = -accumulatedPercent * circumference;
+            
+            // Calculate starting percentage purely from previous slices
+            const prevPctSum = slices.slice(0, idx).reduce((sum, s) => sum + (s.value / total), 0);
+            const strokeOffset = -prevPctSum * circumference;
             const color = colors[idx % colors.length];
-            accumulatedPercent += pct;
 
             const isHovered = hoveredIdx === idx;
 
@@ -110,8 +110,6 @@ export function EcoBarChart({ data = [] }) {
 
   const maxVal = Math.max(...bars.map(b => b.value), 10);
   const height = 150;
-  const barWidth = 35;
-  const gap = 20;
 
   return (
     <div className="flex flex-col justify-end h-full w-full pt-4">

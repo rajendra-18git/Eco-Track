@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { calculateEmissions, compileCarbonStats } from '../utils/calculations.js';
-import { collection, addDoc, doc, setDoc, getDocs, query, where, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, doc, getDocs, query, where, updateDoc } from 'firebase/firestore';
 import { 
   Car, 
   Zap, 
@@ -11,14 +11,17 @@ import {
   Utensils, 
   Trash2, 
   MapPin, 
-  Compass, 
-  ArrowRight, 
   CheckCircle2, 
   AlertCircle,
   Bus,
   Bike,
   Leaf
 } from 'lucide-react';
+
+// Extracted helper to avoid React purity rule warnings inside component closure
+function generateMockId() {
+  return `act-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+}
 
 export default function ActivityTracker() {
   const { user, isMock, db } = useAuth();
@@ -164,7 +167,7 @@ export default function ActivityTracker() {
       if (isMock) {
         // Save to localStorage
         const localActs = JSON.parse(localStorage.getItem(`ecotrack_activities_${user.uid}`) || '[]');
-        const newAct = { id: `act-${Date.now()}`, ...activityData };
+        const newAct = { id: generateMockId(), ...activityData };
         localActs.unshift(newAct);
         localStorage.setItem(`ecotrack_activities_${user.uid}`, JSON.stringify(localActs));
 
@@ -178,7 +181,7 @@ export default function ActivityTracker() {
         }
 
         // Trigger Badges check
-        checkBadgesMock(localActs, co2);
+        checkBadgesMock(localActs);
 
       } else {
         // Save to Firestore
@@ -201,7 +204,7 @@ export default function ActivityTracker() {
         }
 
         // Trigger Badge Check in Firestore
-        await checkBadgesFirestore(co2);
+        await checkBadgesFirestore();
       }
 
       setSuccess(true);
@@ -222,7 +225,7 @@ export default function ActivityTracker() {
 
   // --- Badge Checks helper functions ---
   
-  const checkBadgesMock = (allActs, addedCo2) => {
+  const checkBadgesMock = (allActs) => {
     const earned = JSON.parse(localStorage.getItem(`ecotrack_badges_${user.uid}`) || '[]');
     const newBadges = [];
 
@@ -262,7 +265,7 @@ export default function ActivityTracker() {
     }
   };
 
-  const checkBadgesFirestore = async (addedCo2) => {
+  const checkBadgesFirestore = async () => {
     try {
       const achievementsRef = collection(db, 'achievements');
       const q = query(achievementsRef, where('userId', '==', user.uid));

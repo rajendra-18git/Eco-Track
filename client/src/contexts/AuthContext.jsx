@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useState, useEffect } from 'react';
 import { initializeFirebaseClient } from '../services/firebase.js';
 import { 
   signInWithEmailAndPassword, 
@@ -34,7 +35,7 @@ export function AuthProvider({ children }) {
         if (savedSession) {
           try {
             setUser(JSON.parse(savedSession));
-          } catch (e) {
+          } catch {
             localStorage.removeItem('ecotrack_session');
           }
         }

@@ -37,24 +37,28 @@ export function calculateEmissions(category, type, value) {
   if (isNaN(val) || val < 0) return 0;
 
   switch (category) {
-    case 'transportation':
+    case 'transportation': {
       const transFactor = EMISSION_FACTORS.transportation[type];
       return transFactor !== undefined ? val * transFactor : 0;
+    }
 
-    case 'energy':
+    case 'energy': {
       const energyFactor = EMISSION_FACTORS.energy[type];
       return energyFactor !== undefined ? val * energyFactor : 0;
+    }
 
     case 'water':
       return val * EMISSION_FACTORS.water.consumption;
 
-    case 'food':
+    case 'food': {
       const foodFactor = EMISSION_FACTORS.food[type];
       return foodFactor !== undefined ? val * foodFactor : 0;
+    }
 
-    case 'waste':
+    case 'waste': {
       const wasteFactor = EMISSION_FACTORS.waste[type];
       return wasteFactor !== undefined ? val * wasteFactor : 0;
+    }
 
     default:
       return 0;
